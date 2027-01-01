@@ -1,0 +1,3 @@
+• Die App nimmt deine eigene Stimme aus dem Kopfhörer, jetzt auch auf alten Handys. Erprobt auf einem Galaxy S6 Edge von 2015.
+• Beim ersten Einschalten prüft sie ein paar Sekunden lang, wie schnell dein Handy ist. Ist es zu langsam, sagt sie es dir.
+• Tipp: Das Zuhören braucht viel Strom. Für einen langen Abend ein Ladegerät oder eine Powerbank anschließen.

@@ -1,0 +1,2 @@
+Die App spricht jetzt sieben Sprachen: Deutsch, Englisch, Französisch, Arabisch, Persisch, Swahili und Chinesisch. Sie richtet sich nach der Sprache des Handys.
+Die Hilfe beginnt jetzt mit dem Küchentisch: So klappt es bei einem geselligen Abend am besten.

@@ -1,0 +1,1 @@
+With “Remove my voice” switched on, the app now checks after learning whether it works with your voice, and tells you. “Preset” is easier to see.

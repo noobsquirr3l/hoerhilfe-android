@@ -1,0 +1,1 @@
+“About” now states our promise: no internet, no cloud, no telemetry, no ads, no recordings, no price. Also prepared for the official F-Droid catalogue.

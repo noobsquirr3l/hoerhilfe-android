@@ -1,0 +1,1 @@
+../../../.ssh/deploy/git-hoerhilfe-android.sh

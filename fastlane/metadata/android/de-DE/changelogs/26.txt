@@ -1,0 +1,1 @@
+Neue Voreinstellung „Gruppe und Fernsehen“ statt „Fernsehen“: lässt alle durch und macht deine eigene Stimme nur leiser. Neu in der Hilfe: Tipps zum angenehmen Hören und zum Schutz des Gehörs. Ganz unten steht unter „Über die App“, wofür es sie gibt, mit einem Link zur Projektseite auf GitHub. Er öffnet erst beim Antippen den Browser; die App selbst bleibt ohne Internet.
