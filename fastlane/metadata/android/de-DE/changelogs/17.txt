@@ -1,0 +1,1 @@
+Versuch hinter „Mehr Einstellungen“: „Eigene Stimme entfernen“ nimmt nur deine Stimme heraus, auch wenn beide gleichzeitig sprechen. Normalerweise aus. Vorher „Meine Stimme lernen“ noch einmal machen. Stottert der Ton, wieder ausschalten.

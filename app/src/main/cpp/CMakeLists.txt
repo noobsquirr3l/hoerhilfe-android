@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.22)
+project(hoerhilfe_ton CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(oboe REQUIRED CONFIG)
+add_library(hoerhilfe_ton SHARED direct_sound.cpp)
+target_compile_options(hoerhilfe_ton PRIVATE -Wall -Wextra -O2)
+# Sonst stünde der Ordner, in dem gebaut wurde, in der Datei, und f-droid.org käme nie auf dasselbe Ergebnis.
+target_compile_options(hoerhilfe_ton PRIVATE -ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.)
+target_link_options(hoerhilfe_ton PRIVATE -Wl,--build-id=none)
+target_link_libraries(hoerhilfe_ton oboe::oboe log)

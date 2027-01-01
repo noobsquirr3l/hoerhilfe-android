@@ -1,0 +1,1 @@
+Removing your own voice now comes first: the network and the noise filter work at the same time, and slow phones get a lighter noise filter instead of losing the network. Nothing switches by itself while running any more. If a phone is too slow, the app says so. “My voice quieter” is now off by default. The first start after the update takes a few seconds longer.

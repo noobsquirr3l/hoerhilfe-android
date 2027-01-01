@@ -1,0 +1,7 @@
+For a sociable evening at the kitchen table where nobody has to shout: put the phone in the middle, plug in wired headphones and listen. Works best in quiet surroundings.
+
+Early prototype. The phone listens with its microphone, a neural network reduces background noise, and boosted voices play straight through wired headphones.
+
+Not a medical device and no replacement for a hearing aid or a hearing test. Start at a low volume.
+
+Sound is processed on the phone only and never stored; the app has no internet permission. Bluetooth headphones are not supported because of their delay. You will hear your own voice slightly delayed; after a short reading sample the app can recognise it and take it out. Only a voice fingerprint is stored on the phone, never a recording. 64-bit phones only.

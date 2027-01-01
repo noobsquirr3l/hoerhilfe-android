@@ -1,0 +1,1 @@
+“Remove my voice” (experimental) should no longer stop working after a while: the network starts afresh every three seconds. The readings now show by how many dB it lowers your voice.

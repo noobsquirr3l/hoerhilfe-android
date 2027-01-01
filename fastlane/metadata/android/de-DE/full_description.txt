@@ -1,0 +1,7 @@
+Für einen geselligen Abend am Küchentisch, an dem niemand schreien muss: Handy in die Mitte legen, Kopfhörer mit Kabel einstecken, zuhören. Am besten in ruhiger Umgebung.
+
+Früher Prototyp zum Ausprobieren. Das Handy hört mit seinem Mikrofon zu, ein neuronales Netz dämpft Umgebungsgeräusche, Stimmen werden verstärkt und kommen sofort aus dem Kopfhörer mit Kabel.
+
+Kein Medizinprodukt und kein Ersatz für ein Hörgerät oder einen Hörtest. Bitte die Lautstärke zuerst leise stellen.
+
+Der Ton wird nur auf dem Handy verarbeitet und nicht gespeichert; die App hat keine Internet-Erlaubnis. Bluetooth-Kopfhörer werden wegen der Verzögerung nicht unterstützt. Die eigene Stimme ist leicht verzögert zu hören; die App kann sie nach kurzem Vorlesen erkennen und herausnehmen. Gespeichert wird dabei nur ein Stimmabdruck auf dem Handy, keine Aufnahme. Nur für 64-Bit-Handys.

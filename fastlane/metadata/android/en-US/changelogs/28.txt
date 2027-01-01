@@ -1,0 +1,1 @@
+Your own voice is removed more reliably: the network has practised longer and with twice as many voices. Other people, even with a similar voice, are turned down less often along with it. The “who is talking” display is right more often.

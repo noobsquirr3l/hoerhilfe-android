@@ -1,0 +1,1 @@
+„Eigene Stimme entfernen“ wirkt wieder, auch wenn du lauter sprichst als beim Lernen. Der dB-Wert unter dem Schalter ist jetzt ein Mittelwert statt des besten Augenblicks.

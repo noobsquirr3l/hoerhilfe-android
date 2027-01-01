@@ -1,0 +1,36 @@
+Categories:
+  - Accessibility
+License: Apache-2.0
+AuthorName: noobsquirr3l
+SourceCode: https://github.com/noobsquirr3l/tabletop-hearing-android
+IssueTracker: https://github.com/noobsquirr3l/tabletop-hearing-android/issues
+Changelog: https://github.com/noobsquirr3l/tabletop-hearing-android/releases
+
+AutoName: Tabletop Hearing
+
+RepoType: git
+Repo: https://github.com/noobsquirr3l/tabletop-hearing-android.git
+Binaries: https://github.com/noobsquirr3l/tabletop-hearing-android/releases/download/v%v/tabletop-hearing-%v.apk
+
+Builds:
+  - versionName: '0.29'
+    versionCode: 29
+    commit: ae9bb902c51e0e0ee4299d70902ff4bd0b040751
+    subdir: app
+    gradle:
+      - yes
+    scanignore:
+      - app/src/main/assets/rauschfilter.bin
+      - app/src/main/assets/stimmen_skala.bin
+      - app/src/main/res/raw/deep_filter_mobile_model
+    ndk: 27.3.13750724
+    gradleprops:
+      - nurHandy
+      - offiziell
+
+AllowedAPKSigningKeys: f95c64a0eb5912acb98da2a573898c854757c4c0de4368e2a0eecf45f4a206d9
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '0.29'
+CurrentVersionCode: 29
