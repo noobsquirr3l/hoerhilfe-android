@@ -1,0 +1,1 @@
+Ist „Eigene Stimme entfernen“ eingeschaltet, prüft die App nach dem Lernen, ob es mit deiner Stimme klappt, und sagt es dir. „Voreinstellung“ ist jetzt besser zu sehen.

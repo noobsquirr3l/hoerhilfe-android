@@ -1,0 +1,1 @@
+„Eigene Stimme entfernen“ (Versuch) soll nicht mehr nach einer Weile aussetzen: Das Netz fängt alle drei Sekunden frisch an. Die Messwerte zeigen jetzt, um wie viel dB es deine Stimme leiser macht.
