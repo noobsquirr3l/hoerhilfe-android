@@ -1,0 +1,1 @@
+“Conversation” now dampens the surroundings less and sounds warmer. If someone starts talking while you are still speaking, “Remove my voice” turns them down less.

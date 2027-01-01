@@ -1,0 +1,3 @@
+• The app takes your own voice out of the headphones, now on old phones too. Tested on a Galaxy S6 Edge from 2015.
+• When you switch it on for the first time, it checks for a few seconds how fast your phone is. If the phone is too slow, it tells you.
+• Tip: listening uses a lot of power. For a long evening, plug in a charger or a power bank.

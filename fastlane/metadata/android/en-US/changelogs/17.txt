@@ -1,0 +1,1 @@
+Experiment under “More settings”: “Remove my voice” takes out only your voice, even when both of you talk at once. Off by default. Please learn your voice again first. If the sound stutters, switch it off.

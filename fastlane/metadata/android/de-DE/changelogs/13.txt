@@ -1,0 +1,1 @@
+Die Voreinstellungen stellen jetzt auch „Klang wärmer“ ein (6 dB).

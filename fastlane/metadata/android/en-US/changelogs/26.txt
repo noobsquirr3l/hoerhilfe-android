@@ -1,0 +1,1 @@
+New preset “Group and TV” replaces “Television”: it lets everyone through and only turns your own voice down. New in the help: tips for comfortable listening and for protecting your hearing. At the very bottom, “About” says what the app is for, with a link to the project page on GitHub. It opens the browser only when you tap it; the app itself stays offline.

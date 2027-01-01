@@ -1,0 +1,1 @@
+“Remove my voice” and “Direct sound” are no longer experimental and are on in new installations. If removing does not work with your voice or phone, the app uses “My voice quieter”. “Speaking” now works while removing, too.
