@@ -1,0 +1,1 @@
+New network, trained with whole conversations: it should swallow far less of the others, especially their first words, but it leaves a bit more of your own voice. Its memory now runs on without being emptied.

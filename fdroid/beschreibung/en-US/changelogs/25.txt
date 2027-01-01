@@ -1,0 +1,1 @@
+“Remove my voice” works again when you speak louder than while learning. The dB value below the switch is now an average instead of the best moment.

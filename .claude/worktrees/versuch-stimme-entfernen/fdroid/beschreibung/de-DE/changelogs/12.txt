@@ -1,0 +1,2 @@
+Neuer Regler „Klang wärmer“ gegen blechernen Ton.
+Voreinstellung „Gespräch“: „Stimme deutlicher“ jetzt 8 statt 17 dB.

@@ -1,0 +1,373 @@
+package playground.hoerhilfe
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.Spinner
+import android.widget.Switch
+import android.widget.TextView
+import kotlin.math.roundToInt
+
+class MainActivity : Activity() {
+
+    private lateinit var powerButton: Button
+    private lateinit var status: TextView
+    private lateinit var readings: TextView
+    private lateinit var learnButton: Button
+    private lateinit var learnText: TextView
+    private lateinit var talkerText: TextView
+    private lateinit var presetChoice: Spinner
+    /** Stellt alle Schalter und Regler auf die Werte in Settings. */
+    private val showSettings = mutableListOf<() -> Unit>()
+    private var applyingPreset = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val stored by lazy { getSharedPreferences("regler", MODE_PRIVATE) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = getString(R.string.app_name)
+        loadSettings()
+        setContentView(buildScreen())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
+
+    override fun onPause() {
+        handler.removeCallbacksAndMessages(null)
+        stored.edit()
+            .putBoolean("filter", Settings.filterEnabled)
+            .putBoolean("mehrband", Settings.multibandEnabled)
+            .putBoolean("leiseSprache", Settings.quietSpeech)
+            .putBoolean("oboe", Settings.directSound)
+            .putBoolean("stille", Settings.silenceReduced)
+            .putBoolean("eigeneStimme", Settings.dimOwnVoice)
+            .putBoolean("stimmeEntfernen", Settings.eraseOwnVoice)
+            .putFloat("absenkung", Settings.dimDecibel)
+            .putFloat("umgebung", Settings.suppressionDecibel)
+            .putFloat("stimme", Settings.gainDecibel)
+            .putFloat("deutlichkeit", Settings.clarityDecibel)
+            .putFloat("waerme", Settings.warmthDecibel)
+            .apply()
+        super.onPause()
+    }
+
+    private fun loadSettings() {
+        Settings.filterEnabled = stored.getBoolean("filter", Settings.filterEnabled)
+        Settings.multibandEnabled = stored.getBoolean("mehrband", Settings.multibandEnabled)
+        Settings.quietSpeech = stored.getBoolean("leiseSprache", Settings.quietSpeech)
+        Settings.directSound = stored.getBoolean("oboe", Settings.directSound)
+        Settings.silenceReduced = stored.getBoolean("stille", Settings.silenceReduced)
+        Settings.dimOwnVoice = stored.getBoolean("eigeneStimme", Settings.dimOwnVoice)
+        Settings.eraseOwnVoice = stored.getBoolean("stimmeEntfernen", Settings.eraseOwnVoice)
+        Settings.dimDecibel = stored.getFloat("absenkung", Settings.dimDecibel)
+        Settings.suppressionDecibel = stored.getFloat("umgebung", Settings.suppressionDecibel)
+        Settings.gainDecibel = stored.getFloat("stimme", Settings.gainDecibel)
+        Settings.clarityDecibel = stored.getFloat("deutlichkeit", Settings.clarityDecibel)
+        Settings.warmthDecibel = stored.getFloat("waerme", Settings.warmthDecibel)
+    }
+
+    private fun buildScreen(): ScrollView {
+        val spacing = (20 * resources.displayMetrics.density).toInt()
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(spacing, spacing, spacing, spacing)
+        }
+        powerButton = Button(this).apply {
+            textSize = 28f
+            setPadding(0, spacing, 0, spacing)
+            setOnClickListener { if (ListeningService.engine == null) switchOn() else switchOff() }
+        }
+        status = TextView(this).apply {
+            textSize = 18f
+            minLines = 2 // Platz für Hinweise, sonst springt der Rest
+            setPadding(0, spacing, 0, spacing)
+        }
+        column.addView(powerButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(status)
+        addHelp(column, spacing)
+        addPresetChoice(column, spacing)
+        addLearning(column, spacing)
+        addSlider(column, R.string.voice_louder, 30, { Settings.gainDecibel }) { Settings.gainDecibel = it }
+        addMoreSettings(column, spacing)
+        return ScrollView(this).apply {
+            fitsSystemWindows = true
+            addView(column)
+        }
+    }
+
+    /** Alles, was man im Alltag nicht braucht, klappt erst auf Knopfdruck auf. */
+    private fun addMoreSettings(outer: LinearLayout, spacing: Int) {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, spacing, 0, 0)
+        }
+        val button = Button(this).apply { textSize = 22f }
+        fun show(visible: Boolean) {
+            column.visibility = if (visible) View.VISIBLE else View.GONE
+            button.text = getString(if (visible) R.string.fewer_settings else R.string.more_settings)
+        }
+        show(false)
+        button.setOnClickListener { show(column.visibility != View.VISIBLE) }
+        outer.addView(button, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        outer.addView(column, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+        addSwitch(column, R.string.erase_own_voice, { Settings.eraseOwnVoice }) { Settings.eraseOwnVoice = it }
+        addSwitch(column, R.string.own_voice_quieter, { Settings.dimOwnVoice }) { Settings.dimOwnVoice = it }
+        addSlider(column, R.string.how_much_quieter, 30, { Settings.dimDecibel }) { Settings.dimDecibel = it }
+        addSwitch(column, R.string.noise_filter, { Settings.filterEnabled }) { Settings.filterEnabled = it }
+        addSwitch(column, R.string.quiet_speech, { Settings.quietSpeech }) { Settings.quietSpeech = it }
+        addSwitch(column, R.string.silence_quieter, { Settings.silenceReduced }) { Settings.silenceReduced = it }
+        addSwitch(column, R.string.raise_quiet_sounds, { Settings.multibandEnabled }) { Settings.multibandEnabled = it }
+        addSlider(column, R.string.dampen_surroundings, SUPPRESSION_STEPS, { Settings.suppressionDecibel }) {
+            Settings.suppressionDecibel = it
+        }
+        addSlider(column, R.string.voice_clearer, 20, { Settings.clarityDecibel }) { Settings.clarityDecibel = it }
+        addSlider(column, R.string.sound_warmer, 12, { Settings.warmthDecibel }) { Settings.warmthDecibel = it }
+        addSwitch(column, R.string.direct_sound, { Settings.directSound }) { Settings.directSound = it }
+        readings = TextView(this).apply {
+            textSize = 18f
+            minLines = 5
+            setPadding(0, spacing, 0, spacing)
+        }
+        column.addView(readings)
+    }
+
+    /** Die Anleitung klappt unter dem Knopf auf; unten steht der Knopf zum Schließen noch einmal. */
+    private fun addHelp(column: LinearLayout, spacing: Int) {
+        val openButton = Button(this).apply { textSize = 22f }
+        val closeButton = Button(this).apply {
+            textSize = 22f
+            text = getString(R.string.help_close)
+        }
+        val helpText = TextView(this).apply {
+            textSize = 20f
+            text = Help.text(context)
+            setPadding(0, spacing / 2, 0, spacing)
+        }
+        fun showHelp(visible: Boolean) {
+            openButton.text = getString(if (visible) R.string.help_close else R.string.help)
+            helpText.visibility = if (visible) View.VISIBLE else View.GONE
+            closeButton.visibility = helpText.visibility
+        }
+        showHelp(false)
+        openButton.setOnClickListener { showHelp(helpText.visibility != View.VISIBLE) }
+        closeButton.setOnClickListener { showHelp(false) }
+        column.addView(openButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(helpText)
+        column.addView(closeButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(View(this), LinearLayout.LayoutParams(MATCH_PARENT, spacing))
+    }
+
+    private fun addPresetChoice(column: LinearLayout, spacing: Int) {
+        presetChoice = Spinner(this).apply {
+            contentDescription = getString(R.string.preset)
+            minimumHeight = (56 * resources.displayMetrics.density).toInt()
+            adapter = object : ArrayAdapter<String>(
+                this@MainActivity, android.R.layout.simple_spinner_item,
+                listOf(getString(R.string.preset_own)) + Preset.entries.map { getString(it.title) },
+            ) {
+                override fun getView(position: Int, old: View?, parent: android.view.ViewGroup) =
+                    super.getView(position, old, parent).also { (it as TextView).textSize = 22f }
+                override fun getDropDownView(position: Int, old: View?, parent: android.view.ViewGroup) =
+                    super.getDropDownView(position, old, parent).also { (it as TextView).textSize = 22f }
+            }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            setSelection(currentPresetPosition())
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                    val preset = Preset.entries.getOrNull(position - 1) ?: return
+                    if (preset == Preset.current()) return
+                    preset.apply()
+                    applyingPreset = true
+                    showSettings.forEach { it() }
+                    applyingPreset = false
+                }
+                override fun onNothingSelected(parent: AdapterView<*>) = Unit
+            }
+        }
+        column.addView(TextView(this).apply {
+            text = getString(R.string.preset)
+            textSize = 22f
+        })
+        column.addView(presetChoice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = spacing })
+    }
+
+    private fun currentPresetPosition() = Preset.current()?.let { it.ordinal + 1 } ?: 0
+
+    /** Von Hand verstellt: Die Auswahl springt auf „Eigene Einstellungen“ oder das passende Preset. */
+    private fun settingChanged() {
+        if (!applyingPreset) presetChoice.setSelection(currentPresetPosition())
+    }
+
+    private fun addLearning(column: LinearLayout, spacing: Int) {
+        talkerText = TextView(this).apply {
+            textSize = 26f
+            setPadding(0, 0, 0, spacing / 2)
+        }
+        learnButton = Button(this).apply {
+            textSize = 22f
+            setOnClickListener { toggleLearning() }
+        }
+        learnText = TextView(this).apply {
+            textSize = 20f
+            setPadding(0, spacing / 2, 0, spacing / 2)
+        }
+        column.addView(talkerText)
+        column.addView(learnButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(learnText)
+    }
+
+    private fun toggleLearning() {
+        if (ListeningService.engine?.ownVoice?.learningPercent != null) {
+            Settings.learningCancelled = true
+            return
+        }
+        Settings.learningCancelled = false
+        Settings.learningResult = null
+        Settings.learningRequested = true
+        if (ListeningService.engine == null) switchOn()
+    }
+
+    private fun refreshOwnVoice(ownVoice: OwnVoice?) {
+        val percent = ownVoice?.learningPercent
+        learnButton.text = when {
+            percent != null -> getString(R.string.cancel)
+            ownVoice?.profileKnown == true || VoiceProfileStore(this).load() != null -> getString(R.string.learn_again)
+            else -> getString(R.string.learn)
+        }
+        learnText.text = when {
+            ownVoice?.failure != null -> getString(R.string.recognition_failed, ownVoice.failure)
+            percent != null -> getString(R.string.learning_prompt, percent, getString(R.string.reading_text))
+            else -> Settings.learningResult ?: ""
+        }
+        talkerText.text = when (ownVoice?.talker) {
+            null -> ""
+            Talker.NOBODY -> getString(R.string.talker_nobody)
+            Talker.UNSURE -> getString(R.string.talker_unsure)
+            Talker.SELF -> getString(R.string.talker_self)
+            Talker.OTHER -> getString(R.string.talker_other)
+        }
+    }
+
+    private fun addSwitch(column: LinearLayout, name: Int, value: () -> Boolean, onChange: (Boolean) -> Unit) {
+        val spacing = (10 * resources.displayMetrics.density).toInt()
+        column.addView(Switch(this).apply {
+            text = getString(name)
+            textSize = 22f
+            isChecked = value()
+            setPadding(0, spacing, 0, spacing)
+            setOnCheckedChangeListener { _, checked ->
+                onChange(checked)
+                settingChanged()
+            }
+            showSettings += { isChecked = value() }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    private fun addSlider(
+        column: LinearLayout, name: Int, maximum: Int, value: () -> Float, onChange: (Float) -> Unit,
+    ) {
+        val spacing = (16 * resources.displayMetrics.density).toInt()
+        val label = TextView(this).apply { textSize = 22f }
+        fun showValue(decibel: Int) {
+            label.text = getString(R.string.slider_value, getString(name), decibel)
+        }
+        showValue(value().roundToInt())
+        val slider = SeekBar(this).apply {
+            max = maximum
+            progress = value().roundToInt()
+            contentDescription = getString(name)
+            setPadding(spacing, spacing, spacing, spacing * 2)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, position: Int, fromUser: Boolean) {
+                    showValue(position)
+                    onChange(position.toFloat())
+                    settingChanged()
+                }
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+                override fun onStopTrackingTouch(bar: SeekBar) = Unit
+            })
+            showSettings += { progress = value().roundToInt() }
+        }
+        column.addView(label)
+        column.addView(slider, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    private fun switchOn() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            val wanted = mutableListOf(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
+            requestPermissions(wanted.toTypedArray(), 1)
+            return
+        }
+        // Nur für Tests im Emulator, der keine Kopfhörer hat: am start … --ez ohne_kopfhoerer true
+        val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val withoutHeadphones =
+            debuggable && intent.getBooleanExtra(ListeningService.EXTRA_WITHOUT_HEADPHONES, false)
+        startForegroundService(
+            Intent(this, ListeningService::class.java)
+                .putExtra(ListeningService.EXTRA_WITHOUT_HEADPHONES, withoutHeadphones)
+        )
+    }
+
+    private fun switchOff() {
+        ListeningService.message = null
+        stopService(Intent(this, ListeningService::class.java))
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, results: IntArray) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            switchOn()
+        } else {
+            Settings.learningRequested = false
+            ListeningService.message = getString(R.string.permission_needed)
+        }
+    }
+
+    private fun refresh() {
+        val engine = ListeningService.engine
+        powerButton.text = getString(if (engine == null) R.string.power_on else R.string.power_off)
+        status.text = when {
+            engine == null -> ListeningService.message ?: getString(R.string.status_plug_in)
+            else -> getString(engine.measurement?.let {
+                if (it.averageComputeMilliseconds > 9) R.string.status_too_slow else R.string.status_running
+            } ?: R.string.status_starting)
+        }
+        readings.text = engine?.measurement?.let { describe(it, engine.ownVoice) } ?: getString(R.string.readings_later)
+        refreshOwnVoice(engine?.ownVoice)
+        handler.postDelayed(::refresh, 150)
+    }
+
+    private fun describe(measurement: Measurement, ownVoice: OwnVoice?): String {
+        val delay = measurement.delayMilliseconds?.let { getString(R.string.delay_about, it) }
+            ?: getString(R.string.delay_unknown)
+        val readings = getString(
+            R.string.readings, delay, measurement.averageComputeMilliseconds, measurement.slowestComputeMilliseconds,
+            measurement.dropouts, measurement.skipped, measurement.path,
+        )
+        ownVoice?.eraseMilliseconds?.let { return readings + "\n" + getString(R.string.erase_reading, it) }
+        if (ownVoice?.talker == null) return readings
+        return readings + "\n" + getString(R.string.recognition_reading, ownVoice.computeMilliseconds, ownVoice.similarity)
+    }
+
+    private companion object {
+        const val SUPPRESSION_STEPS = 60
+    }
+}

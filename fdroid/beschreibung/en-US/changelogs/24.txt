@@ -1,0 +1,1 @@
+“Remove my voice” catches your voice more reliably again. Below the switch, the app now always says whether it is running and, if not, why. If the phone was too slow for a moment, it tries again by itself.

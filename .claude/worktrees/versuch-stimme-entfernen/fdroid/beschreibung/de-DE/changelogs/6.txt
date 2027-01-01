@@ -1,0 +1,1 @@
+Ton wieder wie in 0.4: Die Änderungen aus 0.5 ließen ihn stark stottern.

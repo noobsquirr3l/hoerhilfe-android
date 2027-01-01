@@ -1,0 +1,2 @@
+Neuer Knopf „Hilfe“ mit einer Anleitung zum Einstellen.
+Die eigene Stimme springt nach kurzen Atempausen seltener in der Lautstärke.

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(hoerhilfe_ton CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(oboe REQUIRED CONFIG)
+add_library(hoerhilfe_ton SHARED direct_sound.cpp)
+target_compile_options(hoerhilfe_ton PRIVATE -Wall -Wextra -O2)
+target_link_libraries(hoerhilfe_ton oboe::oboe log)
